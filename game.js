@@ -13,9 +13,9 @@
   const BALL = 14;
   const WIN_SCORE = 11;
   const PADDLE_SPEED = 420;
-  const AI_SPEED = 210;
-  const SERVE_SPEED = 210;
-  const MAX_SPEED = 430;
+  const AI_SPEED = 120;
+  const SERVE_SPEED = 105;
+  const MAX_SPEED = 215;
   const PHOSPHOR = "#d7ff6b";
 
   const state = {
@@ -63,10 +63,12 @@
     return Math.max(8, Math.min(H - PADDLE_H - 8, y));
   }
 
-  function holdForServe() {
+  function holdForServe(resetPaddles) {
     state.mode = "serve";
-    state.left.y = (H - PADDLE_H) / 2;
-    state.right.y = (H - PADDLE_H) / 2;
+    if (resetPaddles) {
+      state.left.y = (H - PADDLE_H) / 2;
+      state.right.y = (H - PADDLE_H) / 2;
+    }
     state.ball.x = state.serveToRight ? W / 2 + 20 : W / 2 - 20 - BALL;
     state.ball.y = H / 2 - BALL / 2;
     state.ball.vx = 0;
@@ -91,9 +93,11 @@
     state.winner = null;
     state.serveToRight = Math.random() < 0.5;
     menu.classList.add("hidden");
+    btn1p.blur();
+    btn2p.blur();
     canvas.focus();
     state.lastTs = 0;
-    holdForServe();
+    holdForServe(true);
     beep(220, 0.12);
   }
 
@@ -112,7 +116,7 @@
     }
 
     state.serveToRight = !toRight;
-    holdForServe();
+    holdForServe(false);
   }
 
   function bounceFromPaddle(paddleY, goingRight) {
@@ -276,33 +280,57 @@
     requestAnimationFrame(frame);
   }
 
+  function controlFromEvent(event) {
+    const code = event.code || "";
+    const key = (event.key || "").toLowerCase();
+    const which = event.keyCode || event.which || 0;
+
+    if (code === "ArrowUp" || key === "arrowup" || key === "up" || which === 38) return "arrowup";
+    if (code === "ArrowDown" || key === "arrowdown" || key === "down" || which === 40) return "arrowdown";
+    if (code === "KeyW" || key === "w") return "w";
+    if (code === "KeyS" || key === "s") return "s";
+    if (code === "Space" || key === " " || key === "spacebar" || which === 32) return "space";
+    if (code === "Enter" || key === "enter") return "enter";
+    if (code === "Escape" || key === "escape") return "escape";
+    return null;
+  }
+
   function onKey(down, event) {
-    const key = event.key.toLowerCase();
-    if (["arrowup", "arrowdown", " "].includes(key)) event.preventDefault();
-    if (down) state.keys.add(key);
-    else state.keys.delete(key);
+    const control = controlFromEvent(event);
+    if (!control) return;
+
+    event.preventDefault();
+    if (down) state.keys.add(control);
+    else state.keys.delete(control);
 
     if (!down) return;
-    if (key === " " || key === "enter") {
+    if (control === "space" || control === "enter") {
       if (state.mode === "serve") serve();
       if (state.mode === "win") {
         menu.classList.remove("hidden");
         state.mode = "menu";
       }
     }
-    if (key === "escape") {
+    if (control === "escape") {
       menu.classList.remove("hidden");
       state.mode = "menu";
     }
   }
 
+  function keepCourtFocused() {
+    if (state.mode !== "menu") canvas.focus();
+  }
+
   btn1p.addEventListener("click", () => startGame(false));
   btn2p.addEventListener("click", () => startGame(true));
-  window.addEventListener("keydown", (event) => onKey(true, event));
-  window.addEventListener("keyup", (event) => onKey(false, event));
+  document.addEventListener("keydown", (event) => onKey(true, event), true);
+  document.addEventListener("keyup", (event) => onKey(false, event), true);
+  window.addEventListener("blur", () => state.keys.clear());
   canvas.addEventListener("click", () => {
+    canvas.focus();
     if (state.mode === "serve") serve();
   });
+  document.querySelector(".crt").addEventListener("mousedown", keepCourtFocused);
 
   requestAnimationFrame(frame);
 })();

@@ -13,6 +13,7 @@
 html,
 body {
   height: 100%;
+  overflow: hidden;
 }
 
 body {
@@ -71,6 +72,7 @@ canvas {
   height: auto;
   image-rendering: pixelated;
   background: #050805;
+  outline: none;
 }
 
 .scanlines {
