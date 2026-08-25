@@ -3,6 +3,7 @@
   const ctx = canvas.getContext("2d");
   const menu = document.getElementById("menu");
   const startButton = document.getElementById("btn-start");
+  const speedButtons = [...document.querySelectorAll("[data-speed]")];
   const upButton = document.getElementById("btn-up");
   const downButton = document.getElementById("btn-down");
 
@@ -14,13 +15,13 @@
   const BALL = 14;
   const WIN_SCORE = 11;
   const PADDLE_SPEED = 420;
-  const AI_SPEED = 120;
-  const SERVE_SPEED = 105;
-  const MAX_SPEED = 215;
+  const BASE_AI_SPEED = 120;
+  const BASE_SERVE_SPEED = 105;
+  const BASE_MAX_SPEED = 215;
   const PHOSPHOR = "#d7ff6b";
   const PLAYER_COLOR = "#62d9ff";
   const COMPUTER_COLOR = "#ff3b30";
-  const COMPUTER_ACCURACY = 0.8;
+  const COMPUTER_ACCURACY = 0.95;
 
   const state = {
     mode: "menu",
@@ -34,6 +35,8 @@
     lastTs: 0,
     aiDecisionMade: false,
     aiWillReturn: true,
+    speedLevel: 1,
+    speedMultiplier: 1,
   };
 
   let audioCtx = null;
@@ -85,8 +88,9 @@
     if (state.mode !== "serve") return;
     const dir = state.serveToRight ? 1 : -1;
     const angle = (Math.random() * 0.7 - 0.35) * Math.PI * 0.35;
-    state.ball.vx = Math.cos(angle) * SERVE_SPEED * dir;
-    state.ball.vy = Math.sin(angle) * SERVE_SPEED;
+    const serveSpeed = BASE_SERVE_SPEED * state.speedMultiplier;
+    state.ball.vx = Math.cos(angle) * serveSpeed * dir;
+    state.ball.vy = Math.sin(angle) * serveSpeed;
     state.aiDecisionMade = false;
     state.mode = "play";
     beep(440, 0.08);
@@ -129,8 +133,8 @@
     const offset = (ballCenter - paddleCenter) / (PADDLE_H / 2);
     const clamped = Math.max(-0.85, Math.min(0.85, offset));
     const speed = Math.min(
-      MAX_SPEED,
-      Math.hypot(state.ball.vx, state.ball.vy) * 1.035 + 8
+      BASE_MAX_SPEED * state.speedMultiplier,
+      Math.hypot(state.ball.vx, state.ball.vy) * 1.035 + 8 * state.speedMultiplier
     );
     const angle = clamped * (Math.PI / 3.4);
     const dir = goingRight ? 1 : -1;
@@ -166,7 +170,8 @@
     const target = state.aiWillReturn ? accurateTarget : missTarget;
     const error = state.aiWillReturn ? (Math.random() - 0.5) * 16 : 0;
     const delta = target + error - state.right.y;
-    const step = Math.sign(delta) * Math.min(Math.abs(delta), AI_SPEED * dt);
+    const aiSpeed = BASE_AI_SPEED * state.speedMultiplier;
+    const step = Math.sign(delta) * Math.min(Math.abs(delta), aiSpeed * dt);
     state.right.y = clampPaddle(state.right.y + step);
   }
 
@@ -261,7 +266,7 @@
       ctx.fillText(`${winner} WINS  ·  PRESS SPACE`, W / 2, H - 28);
     } else if (state.mode === "play") {
       ctx.font = "14px 'Courier New', monospace";
-      ctx.fillText("YOU vs COMPUTER (80%)", W / 2, H - 22);
+      ctx.fillText(`SPEED ${state.speedLevel} · COMPUTER 95%`, W / 2, H - 22);
     }
   }
 
@@ -370,7 +375,20 @@
     button.addEventListener("pointerleave", release);
   }
 
+  function selectSpeed(level) {
+    state.speedLevel = level;
+    state.speedMultiplier = 1.2 ** (level - 1);
+    speedButtons.forEach((button) => {
+      const selected = Number(button.dataset.speed) === level;
+      button.classList.toggle("selected", selected);
+      button.setAttribute("aria-pressed", String(selected));
+    });
+  }
+
   startButton.addEventListener("click", startGame);
+  speedButtons.forEach((button) => {
+    button.addEventListener("click", () => selectSpeed(Number(button.dataset.speed)));
+  });
   bindMoveButton(upButton, "arrowup");
   bindMoveButton(downButton, "arrowdown");
   document.addEventListener("keydown", (event) => onKey(true, event), true);

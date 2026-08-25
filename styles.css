@@ -129,8 +129,45 @@ canvas {
   color: #050805;
 }
 
+.speed-picker {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--phosphor-dim);
+}
+
+.speed-picker legend {
+  padding: 0 8px;
+  color: var(--phosphor-dim);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+}
+
+.speed-options {
+  display: flex;
+  gap: 8px;
+}
+
+.menu .speed-options button {
+  width: 48px;
+  padding: 8px;
+  letter-spacing: 0;
+}
+
+.menu .speed-options button.selected {
+  background: var(--phosphor);
+  color: #050805;
+  box-shadow: 0 0 12px rgba(215, 255, 107, 0.45);
+}
+
+.speed-picker small {
+  display: block;
+  margin-top: 7px;
+  color: var(--phosphor-dim);
+  font-size: 0.65rem;
+}
+
 .menu-help {
-  margin: 14px 0 0;
+  margin: 5px 0 0;
   color: var(--phosphor-dim);
   line-height: 1.6;
   font-size: 0.78rem;

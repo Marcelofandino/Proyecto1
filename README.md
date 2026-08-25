@@ -21,9 +21,20 @@ Then visit [http://localhost:8080](http://localhost:8080).
 | Serve | `Space` (or wait a moment) |
 | Back to menu | `Esc` |
 
-Mouse movement is the primary control. You can also hold the on-screen **UP** and **DOWN** buttons. The red computer paddle has an 80% chance of correctly returning each incoming shot.
+Mouse movement is the primary control. You can also hold the on-screen **UP** and **DOWN** buttons. The red computer paddle has a 95% chance of correctly returning each incoming shot.
 
 The ball starts at half its original speed and only speeds up a little after each hit.
+
+## Speeds
+
+Choose a speed before starting:
+
+| Level | Relative speed |
+| --- | --- |
+| 1 | Current speed (`1.00×`) |
+| 2 | 20% faster (`1.20×`) |
+| 3 | 20% faster than level 2 (`1.44×`) |
+| 4 | 20% faster than level 3 (`1.728×`) |
 
 ## Rules
 

@@ -19,11 +19,21 @@
         <div class="scanlines" aria-hidden="true"></div>
         <div id="menu" class="menu">
           <p class="menu-title">YOU vs COMPUTER</p>
+          <fieldset class="speed-picker">
+            <legend>SELECT SPEED</legend>
+            <div class="speed-options">
+              <button class="selected" type="button" data-speed="1" aria-pressed="true">1</button>
+              <button type="button" data-speed="2" aria-pressed="false">2</button>
+              <button type="button" data-speed="3" aria-pressed="false">3</button>
+              <button type="button" data-speed="4" aria-pressed="false">4</button>
+            </div>
+            <small>1× · 1.20× · 1.44× · 1.73×</small>
+          </fieldset>
           <button id="btn-start" type="button">START GAME</button>
           <p class="menu-help">
             MOVE YOUR MOUSE OVER THE COURT<br />
             OR USE ↑ / ↓ OR W / S<br />
-            COMPUTER ACCURACY: 80%<br />
+            COMPUTER ACCURACY: 95%<br />
             SPACE: SERVE
           </p>
         </div>
@@ -40,6 +50,6 @@
         <span>1972 STYLE TENNIS</span>
       </footer>
     </main>
-    <script src="game.js?v=mouse-control-2"></script>
+    <script src="game.js?v=speeds-and-ai-95"></script>
   </body>
 </html>
