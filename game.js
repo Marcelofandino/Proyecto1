@@ -213,8 +213,8 @@
       bounceFromPaddle(state.right.y, false);
     }
 
-    if (state.ball.x + BALL < 0) scorePoint(true);
-    if (state.ball.x > W) scorePoint(false);
+    if (state.mode === "play" && state.ball.x + BALL < 0) scorePoint(true);
+    if (state.mode === "play" && state.ball.x > W) scorePoint(false);
   }
 
   function drawNet() {

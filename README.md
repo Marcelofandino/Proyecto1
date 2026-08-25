@@ -16,7 +16,8 @@ Then visit [http://localhost:8080](http://localhost:8080).
 
 | Action | Keys |
 | --- | --- |
-| Left paddle | `W` / `S` |
+| Left paddle (1 player) | `W` / `S` or Arrow keys |
+| Left paddle (2 players) | `W` / `S` |
 | Right paddle (2 players) | Arrow Up / Arrow Down |
 | Serve | `Space` (or wait a moment) |
 | Back to menu | `Esc` |
