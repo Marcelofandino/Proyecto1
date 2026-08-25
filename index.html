@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Retrotenis</title>
+    <link rel="stylesheet" href="styles.css?v=speeds-and-ai-95" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect fill='%23000' width='16' height='16'/><rect fill='%23d7ff6b' x='2' y='4' width='2' height='8'/><rect fill='%23d7ff6b' x='12' y='4' width='2' height='8'/><rect fill='%23d7ff6b' x='7' y='7' width='2' height='2'/></svg>" />
+  </head>
+  <body>
+    <main class="cabinet">
+      <header class="marquee">
+        <h1>RETROTENIS</h1>
+        <p>AN OLD TENNIS GAME</p>
+      </header>
+
+      <section class="crt" aria-label="Retrotenis court">
+        <canvas id="court" width="800" height="500" tabindex="0"></canvas>
+        <div class="scanlines" aria-hidden="true"></div>
+        <div id="menu" class="menu">
+          <p class="menu-title">YOU vs COMPUTER</p>
+          <fieldset class="speed-picker">
+            <legend>SELECT SPEED</legend>
+            <div class="speed-options">
+              <button class="selected" type="button" data-speed="1" aria-pressed="true">1</button>
+              <button type="button" data-speed="2" aria-pressed="false">2</button>
+              <button type="button" data-speed="3" aria-pressed="false">3</button>
+              <button type="button" data-speed="4" aria-pressed="false">4</button>
+            </div>
+            <small>1× · 1.50× · 2.25× · 3.38×</small>
+          </fieldset>
+          <button id="btn-start" type="button">START GAME</button>
+          <p class="menu-help">
+            MOVE YOUR MOUSE OVER THE COURT<br />
+            OR USE ↑ / ↓ OR W / S<br />
+            COMPUTER ACCURACY: 95%<br />
+            SPACE: SERVE
+          </p>
+        </div>
+      </section>
+
+      <div class="controls" aria-label="Player paddle controls">
+        <button id="btn-up" type="button" aria-label="Move paddle up">▲ UP</button>
+        <span>MOVE MOUSE · BLUE: YOU · RED: COMPUTER</span>
+        <button id="btn-down" type="button" aria-label="Move paddle down">▼ DOWN</button>
+      </div>
+
+      <footer class="panel">
+        <span>FIRST TO 11</span>
+        <span>1972 STYLE TENNIS</span>
+      </footer>
+    </main>
+    <script src="game.js?v=speed-steps-50"></script>
+  </body>
+</html>
