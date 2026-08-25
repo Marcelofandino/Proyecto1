@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Retrotenis</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect fill='%23000' width='16' height='16'/><rect fill='%23d7ff6b' x='2' y='4' width='2' height='8'/><rect fill='%23d7ff6b' x='12' y='4' width='2' height='8'/><rect fill='%23d7ff6b' x='7' y='7' width='2' height='2'/></svg>" />
+  </head>
+  <body>
+    <main class="cabinet">
+      <header class="marquee">
+        <h1>RETROTENIS</h1>
+        <p>AN OLD TENNIS GAME</p>
+      </header>
+
+      <section class="crt" aria-label="Retrotenis court">
+        <canvas id="court" width="800" height="500"></canvas>
+        <div class="scanlines" aria-hidden="true"></div>
+        <div id="menu" class="menu">
+          <p class="menu-title">SELECT GAME</p>
+          <button id="btn-1p" type="button">1 PLAYER</button>
+          <button id="btn-2p" type="button">2 PLAYERS</button>
+          <p class="menu-help">
+            LEFT: W / S<br />
+            RIGHT: ARROW KEYS<br />
+            SPACE: SERVE
+          </p>
+        </div>
+      </section>
+
+      <footer class="panel">
+        <span>FIRST TO 11</span>
+        <span>1972 STYLE TENNIS</span>
+      </footer>
+    </main>
+    <script src="game.js"></script>
+  </body>
+</html>

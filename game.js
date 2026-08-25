@@ -1,0 +1,298 @@
+(() => {
+  const canvas = document.getElementById("court");
+  const ctx = canvas.getContext("2d");
+  const menu = document.getElementById("menu");
+  const btn1p = document.getElementById("btn-1p");
+  const btn2p = document.getElementById("btn-2p");
+
+  const W = canvas.width;
+  const H = canvas.height;
+  const PADDLE_W = 14;
+  const PADDLE_H = 88;
+  const MARGIN = 28;
+  const BALL = 12;
+  const WIN_SCORE = 11;
+  const PADDLE_SPEED = 390;
+  const AI_SPEED = 265;
+  const SERVE_SPEED = 330;
+  const MAX_SPEED = 740;
+  const PHOSPHOR = "#d7ff6b";
+
+  const state = {
+    mode: "menu",
+    twoPlayer: false,
+    left: { y: (H - PADDLE_H) / 2, score: 0 },
+    right: { y: (H - PADDLE_H) / 2, score: 0 },
+    ball: { x: W / 2, y: H / 2, vx: 0, vy: 0 },
+    keys: new Set(),
+    serveToRight: true,
+    serveAt: 0,
+    winner: null,
+    lastTs: 0,
+  };
+
+  let audioCtx = null;
+
+  function beep(freq, duration) {
+    try {
+      audioCtx = audioCtx || new AudioContext();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "square";
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.07, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    } catch {
+      /* ignore autoplay limits until the player clicks */
+    }
+  }
+
+  function leftX() {
+    return MARGIN;
+  }
+
+  function rightX() {
+    return W - MARGIN - PADDLE_W;
+  }
+
+  function clampPaddle(y) {
+    return Math.max(8, Math.min(H - PADDLE_H - 8, y));
+  }
+
+  function holdForServe() {
+    state.mode = "serve";
+    state.left.y = (H - PADDLE_H) / 2;
+    state.right.y = (H - PADDLE_H) / 2;
+    state.ball.x = W / 2 - BALL / 2;
+    state.ball.y = H / 2 - BALL / 2;
+    state.ball.vx = 0;
+    state.ball.vy = 0;
+    state.serveAt = performance.now() + 1600;
+  }
+
+  function serve() {
+    if (state.mode !== "serve") return;
+    const dir = state.serveToRight ? 1 : -1;
+    const angle = (Math.random() * 0.7 - 0.35) * Math.PI * 0.35;
+    state.ball.vx = Math.cos(angle) * SERVE_SPEED * dir;
+    state.ball.vy = Math.sin(angle) * SERVE_SPEED;
+    state.mode = "play";
+    beep(440, 0.08);
+  }
+
+  function startGame(twoPlayer) {
+    state.twoPlayer = twoPlayer;
+    state.left.score = 0;
+    state.right.score = 0;
+    state.winner = null;
+    state.serveToRight = Math.random() < 0.5;
+    menu.classList.add("hidden");
+    holdForServe();
+    beep(220, 0.12);
+  }
+
+  function scorePoint(toRight) {
+    if (toRight) state.right.score += 1;
+    else state.left.score += 1;
+    beep(160, 0.18);
+
+    if (state.left.score >= WIN_SCORE || state.right.score >= WIN_SCORE) {
+      state.mode = "win";
+      state.winner = state.left.score > state.right.score ? "LEFT" : "RIGHT";
+      state.ball.vx = 0;
+      state.ball.vy = 0;
+      beep(520, 0.25);
+      return;
+    }
+
+    state.serveToRight = !toRight;
+    holdForServe();
+  }
+
+  function bounceFromPaddle(paddleY, goingRight) {
+    const ballCenter = state.ball.y + BALL / 2;
+    const paddleCenter = paddleY + PADDLE_H / 2;
+    const offset = (ballCenter - paddleCenter) / (PADDLE_H / 2);
+    const clamped = Math.max(-0.85, Math.min(0.85, offset));
+    const speed = Math.min(
+      MAX_SPEED,
+      Math.hypot(state.ball.vx, state.ball.vy) * 1.07 + 18
+    );
+    const angle = clamped * (Math.PI / 3.4);
+    const dir = goingRight ? 1 : -1;
+    state.ball.vx = Math.cos(angle) * speed * dir;
+    state.ball.vy = Math.sin(angle) * speed;
+    if (goingRight) state.ball.x = leftX() + PADDLE_W;
+    else state.ball.x = rightX() - BALL;
+    beep(goingRight ? 620 : 700, 0.05);
+  }
+
+  function movePaddle(side, dir, dt) {
+    side.y = clampPaddle(side.y + dir * PADDLE_SPEED * dt);
+  }
+
+  function updateAi(dt) {
+    if (state.twoPlayer || state.mode === "win") return;
+    const target = state.ball.y + BALL / 2 - PADDLE_H / 2;
+    const error = (Math.random() - 0.5) * 18;
+    const delta = target + error - state.right.y;
+    const step = Math.sign(delta) * Math.min(Math.abs(delta), AI_SPEED * dt);
+    state.right.y = clampPaddle(state.right.y + step);
+  }
+
+  function update(dt) {
+    if (state.twoPlayer) {
+      if (state.keys.has("w")) movePaddle(state.left, -1, dt);
+      if (state.keys.has("s")) movePaddle(state.left, 1, dt);
+      if (state.keys.has("arrowup")) movePaddle(state.right, -1, dt);
+      if (state.keys.has("arrowdown")) movePaddle(state.right, 1, dt);
+    } else {
+      if (state.keys.has("w") || state.keys.has("arrowup")) movePaddle(state.left, -1, dt);
+      if (state.keys.has("s") || state.keys.has("arrowdown")) movePaddle(state.left, 1, dt);
+    }
+
+    if (state.mode === "serve" && performance.now() >= state.serveAt) {
+      serve();
+    }
+
+    if (state.mode !== "play") {
+      updateAi(dt);
+      return;
+    }
+
+    updateAi(dt);
+    state.ball.x += state.ball.vx * dt;
+    state.ball.y += state.ball.vy * dt;
+
+    if (state.ball.y <= 8) {
+      state.ball.y = 8;
+      state.ball.vy *= -1;
+      beep(300, 0.04);
+    } else if (state.ball.y + BALL >= H - 8) {
+      state.ball.y = H - 8 - BALL;
+      state.ball.vy *= -1;
+      beep(300, 0.04);
+    }
+
+    const ly1 = state.left.y;
+    const ly2 = state.left.y + PADDLE_H;
+    const ry1 = state.right.y;
+    const ry2 = state.right.y + PADDLE_H;
+
+    if (
+      state.ball.vx < 0 &&
+      state.ball.x <= leftX() + PADDLE_W &&
+      state.ball.x + BALL >= leftX() &&
+      state.ball.y + BALL >= ly1 &&
+      state.ball.y <= ly2
+    ) {
+      bounceFromPaddle(state.left.y, true);
+    }
+
+    if (
+      state.ball.vx > 0 &&
+      state.ball.x + BALL >= rightX() &&
+      state.ball.x <= rightX() + PADDLE_W &&
+      state.ball.y + BALL >= ry1 &&
+      state.ball.y <= ry2
+    ) {
+      bounceFromPaddle(state.right.y, false);
+    }
+
+    if (state.ball.x + BALL < 0) scorePoint(true);
+    if (state.ball.x > W) scorePoint(false);
+  }
+
+  function drawNet() {
+    ctx.fillStyle = PHOSPHOR;
+    const dash = 16;
+    const gap = 14;
+    for (let y = 12; y < H - 12; y += dash + gap) {
+      ctx.fillRect(W / 2 - 3, y, 6, dash);
+    }
+  }
+
+  function drawScore() {
+    ctx.fillStyle = PHOSPHOR;
+    ctx.font = "72px 'Courier New', monospace";
+    ctx.textAlign = "center";
+    ctx.fillText(String(state.left.score), W * 0.28, 86);
+    ctx.fillText(String(state.right.score), W * 0.72, 86);
+  }
+
+  function drawPaddle(x, y) {
+    ctx.fillRect(x, y, PADDLE_W, PADDLE_H);
+  }
+
+  function drawHud() {
+    ctx.fillStyle = PHOSPHOR;
+    ctx.font = "18px 'Courier New', monospace";
+    ctx.textAlign = "center";
+    if (state.mode === "serve") {
+      ctx.fillText("GET READY", W / 2, H - 28);
+    } else if (state.mode === "win") {
+      ctx.fillText(`${state.winner} WINS  ·  PRESS SPACE`, W / 2, H - 28);
+    } else if (state.mode === "play") {
+      ctx.font = "14px 'Courier New', monospace";
+      ctx.fillText(state.twoPlayer ? "2 PLAYERS" : "1 PLAYER", W / 2, H - 22);
+    }
+  }
+
+  function draw() {
+    ctx.fillStyle = "#050805";
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = PHOSPHOR;
+    ctx.fillRect(0, 0, W, 6);
+    ctx.fillRect(0, H - 6, W, 6);
+    drawNet();
+    if (state.mode !== "menu") {
+      drawScore();
+      drawPaddle(leftX(), state.left.y);
+      drawPaddle(rightX(), state.right.y);
+      ctx.fillRect(state.ball.x, state.ball.y, BALL, BALL);
+      drawHud();
+    }
+  }
+
+  function frame(ts) {
+    const dt = state.lastTs ? Math.min(0.033, (ts - state.lastTs) / 1000) : 0.016;
+    state.lastTs = ts;
+    if (state.mode !== "menu") update(dt);
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  function onKey(down, event) {
+    const key = event.key.toLowerCase();
+    if (["arrowup", "arrowdown", " "].includes(key)) event.preventDefault();
+    if (down) state.keys.add(key);
+    else state.keys.delete(key);
+
+    if (!down) return;
+    if (key === " " || key === "enter") {
+      if (state.mode === "serve") serve();
+      if (state.mode === "win") {
+        menu.classList.remove("hidden");
+        state.mode = "menu";
+      }
+    }
+    if (key === "escape") {
+      menu.classList.remove("hidden");
+      state.mode = "menu";
+    }
+  }
+
+  btn1p.addEventListener("click", () => startGame(false));
+  btn2p.addEventListener("click", () => startGame(true));
+  window.addEventListener("keydown", (event) => onKey(true, event));
+  window.addEventListener("keyup", (event) => onKey(false, event));
+  canvas.addEventListener("click", () => {
+    if (state.mode === "serve") serve();
+  });
+
+  requestAnimationFrame(frame);
+})();

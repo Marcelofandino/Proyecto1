@@ -1,0 +1,143 @@
+:root {
+  --phosphor: #d7ff6b;
+  --phosphor-dim: #7ea03a;
+  --cabinet: #1a120c;
+  --bezel: #2b2118;
+  --screen: #050805;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  display: grid;
+  place-items: center;
+  min-height: 100%;
+  background:
+    radial-gradient(circle at top, #3a2a1c 0%, #120d09 55%, #000 100%);
+  color: var(--phosphor);
+  font-family: "Courier New", Courier, monospace;
+}
+
+.cabinet {
+  width: min(920px, 96vw);
+  padding: 18px 18px 14px;
+  background: linear-gradient(180deg, #3d2c20 0%, var(--cabinet) 40%, #0d0907 100%);
+  border: 8px solid #0a0705;
+  box-shadow:
+    0 24px 50px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.marquee {
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.marquee h1 {
+  margin: 0;
+  letter-spacing: 0.35em;
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  text-shadow: 0 0 12px rgba(215, 255, 107, 0.45);
+}
+
+.marquee p {
+  margin: 6px 0 0;
+  color: var(--phosphor-dim);
+  letter-spacing: 0.28em;
+  font-size: 0.75rem;
+}
+
+.crt {
+  position: relative;
+  background: var(--screen);
+  border: 12px solid var(--bezel);
+  box-shadow:
+    inset 0 0 80px rgba(0, 0, 0, 0.65),
+    0 0 0 2px #111;
+  overflow: hidden;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+  background: #050805;
+}
+
+.scanlines {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.18) 0px,
+    rgba(0, 0, 0, 0.18) 1px,
+    transparent 2px,
+    transparent 4px
+  );
+}
+
+.menu {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: rgba(5, 8, 5, 0.72);
+  text-align: center;
+}
+
+.menu.hidden {
+  display: none;
+}
+
+.menu-title {
+  margin: 0 0 8px;
+  letter-spacing: 0.4em;
+  font-size: 1.1rem;
+}
+
+.menu button {
+  width: min(260px, 70%);
+  padding: 12px 16px;
+  border: 2px solid var(--phosphor);
+  background: transparent;
+  color: var(--phosphor);
+  font: inherit;
+  letter-spacing: 0.22em;
+  cursor: pointer;
+}
+
+.menu button:hover,
+.menu button:focus-visible {
+  background: var(--phosphor);
+  color: #050805;
+}
+
+.menu-help {
+  margin: 14px 0 0;
+  color: var(--phosphor-dim);
+  line-height: 1.6;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+}
+
+.panel {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+  color: var(--phosphor-dim);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+}
