@@ -377,7 +377,7 @@
 
   function selectSpeed(level) {
     state.speedLevel = level;
-    state.speedMultiplier = 1.2 ** (level - 1);
+    state.speedMultiplier = 1.5 ** (level - 1);
     speedButtons.forEach((button) => {
       const selected = Number(button.dataset.speed) === level;
       button.classList.toggle("selected", selected);

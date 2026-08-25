@@ -32,9 +32,9 @@ Choose a speed before starting:
 | Level | Relative speed |
 | --- | --- |
 | 1 | Current speed (`1.00×`) |
-| 2 | 20% faster (`1.20×`) |
-| 3 | 20% faster than level 2 (`1.44×`) |
-| 4 | 20% faster than level 3 (`1.728×`) |
+| 2 | 50% faster (`1.50×`) |
+| 3 | 50% faster than level 2 (`2.25×`) |
+| 4 | 50% faster than level 3 (`3.375×`) |
 
 ## Rules
 
