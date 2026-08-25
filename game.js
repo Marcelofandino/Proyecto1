@@ -7,15 +7,15 @@
 
   const W = canvas.width;
   const H = canvas.height;
-  const PADDLE_W = 14;
-  const PADDLE_H = 88;
-  const MARGIN = 28;
-  const BALL = 12;
+  const PADDLE_W = 16;
+  const PADDLE_H = 110;
+  const MARGIN = 32;
+  const BALL = 14;
   const WIN_SCORE = 11;
-  const PADDLE_SPEED = 390;
-  const AI_SPEED = 265;
-  const SERVE_SPEED = 330;
-  const MAX_SPEED = 740;
+  const PADDLE_SPEED = 420;
+  const AI_SPEED = 210;
+  const SERVE_SPEED = 210;
+  const MAX_SPEED = 430;
   const PHOSPHOR = "#d7ff6b";
 
   const state = {
@@ -67,7 +67,7 @@
     state.mode = "serve";
     state.left.y = (H - PADDLE_H) / 2;
     state.right.y = (H - PADDLE_H) / 2;
-    state.ball.x = W / 2 - BALL / 2;
+    state.ball.x = state.serveToRight ? W / 2 + 20 : W / 2 - 20 - BALL;
     state.ball.y = H / 2 - BALL / 2;
     state.ball.vx = 0;
     state.ball.vy = 0;
@@ -91,6 +91,8 @@
     state.winner = null;
     state.serveToRight = Math.random() < 0.5;
     menu.classList.add("hidden");
+    canvas.focus();
+    state.lastTs = 0;
     holdForServe();
     beep(220, 0.12);
   }
@@ -120,7 +122,7 @@
     const clamped = Math.max(-0.85, Math.min(0.85, offset));
     const speed = Math.min(
       MAX_SPEED,
-      Math.hypot(state.ball.vx, state.ball.vy) * 1.07 + 18
+      Math.hypot(state.ball.vx, state.ball.vy) * 1.035 + 8
     );
     const angle = clamped * (Math.PI / 3.4);
     const dir = goingRight ? 1 : -1;
@@ -137,8 +139,16 @@
 
   function updateAi(dt) {
     if (state.twoPlayer || state.mode === "win") return;
+    if (state.mode === "play" && state.ball.vx < 0) {
+      const rest = (H - PADDLE_H) / 2;
+      const delta = rest - state.right.y;
+      state.right.y = clampPaddle(
+        state.right.y + Math.sign(delta) * Math.min(Math.abs(delta), 70 * dt)
+      );
+      return;
+    }
     const target = state.ball.y + BALL / 2 - PADDLE_H / 2;
-    const error = (Math.random() - 0.5) * 18;
+    const error = (Math.random() - 0.5) * 36;
     const delta = target + error - state.right.y;
     const step = Math.sign(delta) * Math.min(Math.abs(delta), AI_SPEED * dt);
     state.right.y = clampPaddle(state.right.y + step);
