@@ -249,6 +249,8 @@
   }
 
   function drawHud() {
+    ctx.fillStyle = "#050805";
+    ctx.fillRect(W / 2 - 180, H - 48, 360, 34);
     ctx.fillStyle = PHOSPHOR;
     ctx.font = "18px 'Courier New', monospace";
     ctx.textAlign = "center";
