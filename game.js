@@ -159,14 +159,11 @@
   }
 
   function update(dt) {
+    if (state.keys.has("w") || state.keys.has("arrowup")) movePaddle(state.left, -1, dt);
+    if (state.keys.has("s") || state.keys.has("arrowdown")) movePaddle(state.left, 1, dt);
     if (state.twoPlayer) {
-      if (state.keys.has("w")) movePaddle(state.left, -1, dt);
-      if (state.keys.has("s")) movePaddle(state.left, 1, dt);
-      if (state.keys.has("arrowup")) movePaddle(state.right, -1, dt);
-      if (state.keys.has("arrowdown")) movePaddle(state.right, 1, dt);
-    } else {
-      if (state.keys.has("w") || state.keys.has("arrowup")) movePaddle(state.left, -1, dt);
-      if (state.keys.has("s") || state.keys.has("arrowdown")) movePaddle(state.left, 1, dt);
+      if (state.keys.has("i")) movePaddle(state.right, -1, dt);
+      if (state.keys.has("k")) movePaddle(state.right, 1, dt);
     }
 
     if (state.mode === "serve" && performance.now() >= state.serveAt) {
@@ -252,7 +249,7 @@
       ctx.fillText(`${state.winner} WINS  ·  PRESS SPACE`, W / 2, H - 28);
     } else if (state.mode === "play") {
       ctx.font = "14px 'Courier New', monospace";
-      ctx.fillText(state.twoPlayer ? "2 PLAYERS" : "1 PLAYER", W / 2, H - 22);
+      ctx.fillText("ARROWS MOVE LEFT", W / 2, H - 22);
     }
   }
 
@@ -285,10 +282,12 @@
     const key = (event.key || "").toLowerCase();
     const which = event.keyCode || event.which || 0;
 
-    if (code === "ArrowUp" || key === "arrowup" || key === "up" || which === 38) return "arrowup";
-    if (code === "ArrowDown" || key === "arrowdown" || key === "down" || which === 40) return "arrowdown";
+    if (code === "ArrowUp" || code === "ArrowLeft" || key === "arrowup" || key === "arrowleft" || key === "up" || key === "left" || which === 38 || which === 37) return "arrowup";
+    if (code === "ArrowDown" || code === "ArrowRight" || key === "arrowdown" || key === "arrowright" || key === "down" || key === "right" || which === 40 || which === 39) return "arrowdown";
     if (code === "KeyW" || key === "w") return "w";
     if (code === "KeyS" || key === "s") return "s";
+    if (code === "KeyI" || key === "i") return "i";
+    if (code === "KeyK" || key === "k") return "k";
     if (code === "Space" || key === " " || key === "spacebar" || which === 32) return "space";
     if (code === "Enter" || key === "enter") return "enter";
     if (code === "Escape" || key === "escape") return "escape";

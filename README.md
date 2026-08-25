@@ -16,13 +16,14 @@ Then visit [http://localhost:8080](http://localhost:8080).
 
 | Action | Keys |
 | --- | --- |
-| Left paddle (1 player) | `W` / `S` or Arrow keys |
-| Left paddle (2 players) | `W` / `S` |
-| Right paddle (2 players) | Arrow Up / Arrow Down |
+| Left paddle | Arrow keys (or `W` / `S`) |
+| Right paddle (2 players) | `I` / `K` |
 | Serve | `Space` (or wait a moment) |
 | Back to menu | `Esc` |
 
-In 1-player mode the right paddle is the computer. Arrow keys also move the left paddle.
+In 1-player mode the right paddle is the computer. Arrow keys always move the **left** paddle.
+
+The ball starts at half its original speed and only speeds up a little after each hit.
 
 ## Rules
 
