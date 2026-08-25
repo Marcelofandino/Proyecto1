@@ -340,7 +340,17 @@
   function movePlayerToPointer(event) {
     if (state.mode === "menu" || state.mode === "win") return;
     const rect = canvas.getBoundingClientRect();
+    const insideCourt =
+      event.clientX >= rect.left &&
+      event.clientX <= rect.right &&
+      event.clientY >= rect.top &&
+      event.clientY <= rect.bottom;
+    if (!insideCourt) return;
     const canvasY = (event.clientY - rect.top) * (H / rect.height);
+    state.keys.delete("arrowup");
+    state.keys.delete("arrowdown");
+    state.keys.delete("w");
+    state.keys.delete("s");
     state.left.y = clampPaddle(canvasY - PADDLE_H / 2);
   }
 
@@ -366,7 +376,8 @@
   document.addEventListener("keydown", (event) => onKey(true, event), true);
   document.addEventListener("keyup", (event) => onKey(false, event), true);
   window.addEventListener("blur", () => state.keys.clear());
-  canvas.addEventListener("pointermove", movePlayerToPointer);
+  window.addEventListener("pointermove", movePlayerToPointer, true);
+  window.addEventListener("mousemove", movePlayerToPointer, true);
   canvas.addEventListener("click", () => {
     canvas.focus();
     if (state.mode === "serve") serve();
