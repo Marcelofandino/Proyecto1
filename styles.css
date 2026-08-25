@@ -135,6 +135,36 @@ canvas {
   letter-spacing: 0.08em;
 }
 
+.controls {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.controls button {
+  padding: 11px;
+  border: 2px solid #62d9ff;
+  background: #071115;
+  color: #62d9ff;
+  font: 700 0.85rem "Courier New", Courier, monospace;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.controls button:active {
+  background: #62d9ff;
+  color: #050805;
+}
+
+.controls span {
+  color: #9a8a6c;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+
 .panel {
   display: flex;
   justify-content: space-between;
@@ -142,4 +172,15 @@ canvas {
   color: var(--phosphor-dim);
   font-size: 0.72rem;
   letter-spacing: 0.16em;
+}
+
+@media (max-width: 620px) {
+  .controls {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .controls span {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
 }

@@ -1,6 +1,6 @@
 # Retrotenis
 
-A very basic old tennis game. Two paddles, a square ball, and a dotted net — first to 11 points wins.
+A very basic old tennis game: one person against the computer. The player is blue, the computer is red, and the first to 11 points wins.
 
 ## Play
 
@@ -16,12 +16,11 @@ Then visit [http://localhost:8080](http://localhost:8080).
 
 | Action | Keys |
 | --- | --- |
-| Left paddle | Arrow keys (or `W` / `S`) |
-| Right paddle (2 players) | `I` / `K` |
+| Blue player paddle | Arrow Up / Arrow Down (or `W` / `S`) |
 | Serve | `Space` (or wait a moment) |
 | Back to menu | `Esc` |
 
-In 1-player mode the right paddle is the computer. Arrow keys always move the **left** paddle.
+You can also hold the on-screen **UP** and **DOWN** buttons. The red computer paddle has an 80% chance of correctly returning each incoming shot.
 
 The ball starts at half its original speed and only speeds up a little after each hit.
 

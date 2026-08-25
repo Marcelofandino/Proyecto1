@@ -2,8 +2,9 @@
   const canvas = document.getElementById("court");
   const ctx = canvas.getContext("2d");
   const menu = document.getElementById("menu");
-  const btn1p = document.getElementById("btn-1p");
-  const btn2p = document.getElementById("btn-2p");
+  const startButton = document.getElementById("btn-start");
+  const upButton = document.getElementById("btn-up");
+  const downButton = document.getElementById("btn-down");
 
   const W = canvas.width;
   const H = canvas.height;
@@ -17,10 +18,12 @@
   const SERVE_SPEED = 105;
   const MAX_SPEED = 215;
   const PHOSPHOR = "#d7ff6b";
+  const PLAYER_COLOR = "#62d9ff";
+  const COMPUTER_COLOR = "#ff3b30";
+  const COMPUTER_ACCURACY = 0.8;
 
   const state = {
     mode: "menu",
-    twoPlayer: false,
     left: { y: (H - PADDLE_H) / 2, score: 0 },
     right: { y: (H - PADDLE_H) / 2, score: 0 },
     ball: { x: W / 2, y: H / 2, vx: 0, vy: 0 },
@@ -29,6 +32,8 @@
     serveAt: 0,
     winner: null,
     lastTs: 0,
+    aiDecisionMade: false,
+    aiWillReturn: true,
   };
 
   let audioCtx = null;
@@ -82,19 +87,18 @@
     const angle = (Math.random() * 0.7 - 0.35) * Math.PI * 0.35;
     state.ball.vx = Math.cos(angle) * SERVE_SPEED * dir;
     state.ball.vy = Math.sin(angle) * SERVE_SPEED;
+    state.aiDecisionMade = false;
     state.mode = "play";
     beep(440, 0.08);
   }
 
-  function startGame(twoPlayer) {
-    state.twoPlayer = twoPlayer;
+  function startGame() {
     state.left.score = 0;
     state.right.score = 0;
     state.winner = null;
     state.serveToRight = Math.random() < 0.5;
     menu.classList.add("hidden");
-    btn1p.blur();
-    btn2p.blur();
+    startButton.blur();
     canvas.focus();
     state.lastTs = 0;
     holdForServe(true);
@@ -132,6 +136,7 @@
     const dir = goingRight ? 1 : -1;
     state.ball.vx = Math.cos(angle) * speed * dir;
     state.ball.vy = Math.sin(angle) * speed;
+    if (goingRight) state.aiDecisionMade = false;
     if (goingRight) state.ball.x = leftX() + PADDLE_W;
     else state.ball.x = rightX() - BALL;
     beep(goingRight ? 620 : 700, 0.05);
@@ -142,8 +147,9 @@
   }
 
   function updateAi(dt) {
-    if (state.twoPlayer || state.mode === "win") return;
+    if (state.mode === "win") return;
     if (state.mode === "play" && state.ball.vx < 0) {
+      state.aiDecisionMade = false;
       const rest = (H - PADDLE_H) / 2;
       const delta = rest - state.right.y;
       state.right.y = clampPaddle(
@@ -151,8 +157,14 @@
       );
       return;
     }
-    const target = state.ball.y + BALL / 2 - PADDLE_H / 2;
-    const error = (Math.random() - 0.5) * 36;
+    if (state.mode === "play" && !state.aiDecisionMade) {
+      state.aiWillReturn = Math.random() < COMPUTER_ACCURACY;
+      state.aiDecisionMade = true;
+    }
+    const accurateTarget = state.ball.y + BALL / 2 - PADDLE_H / 2;
+    const missTarget = state.ball.y < H / 2 ? H - PADDLE_H - 8 : 8;
+    const target = state.aiWillReturn ? accurateTarget : missTarget;
+    const error = state.aiWillReturn ? (Math.random() - 0.5) * 16 : 0;
     const delta = target + error - state.right.y;
     const step = Math.sign(delta) * Math.min(Math.abs(delta), AI_SPEED * dt);
     state.right.y = clampPaddle(state.right.y + step);
@@ -161,10 +173,6 @@
   function update(dt) {
     if (state.keys.has("w") || state.keys.has("arrowup")) movePaddle(state.left, -1, dt);
     if (state.keys.has("s") || state.keys.has("arrowdown")) movePaddle(state.left, 1, dt);
-    if (state.twoPlayer) {
-      if (state.keys.has("i")) movePaddle(state.right, -1, dt);
-      if (state.keys.has("k")) movePaddle(state.right, 1, dt);
-    }
 
     if (state.mode === "serve" && performance.now() >= state.serveAt) {
       serve();
@@ -235,7 +243,8 @@
     ctx.fillText(String(state.right.score), W * 0.72, 86);
   }
 
-  function drawPaddle(x, y) {
+  function drawPaddle(x, y, color) {
+    ctx.fillStyle = color;
     ctx.fillRect(x, y, PADDLE_W, PADDLE_H);
   }
 
@@ -246,10 +255,11 @@
     if (state.mode === "serve") {
       ctx.fillText("GET READY", W / 2, H - 28);
     } else if (state.mode === "win") {
-      ctx.fillText(`${state.winner} WINS  ·  PRESS SPACE`, W / 2, H - 28);
+      const winner = state.winner === "LEFT" ? "YOU" : "COMPUTER";
+      ctx.fillText(`${winner} WINS  ·  PRESS SPACE`, W / 2, H - 28);
     } else if (state.mode === "play") {
       ctx.font = "14px 'Courier New', monospace";
-      ctx.fillText("ARROWS MOVE LEFT", W / 2, H - 22);
+      ctx.fillText("YOU vs COMPUTER (80%)", W / 2, H - 22);
     }
   }
 
@@ -262,8 +272,9 @@
     drawNet();
     if (state.mode !== "menu") {
       drawScore();
-      drawPaddle(leftX(), state.left.y);
-      drawPaddle(rightX(), state.right.y);
+      drawPaddle(leftX(), state.left.y, PLAYER_COLOR);
+      drawPaddle(rightX(), state.right.y, COMPUTER_COLOR);
+      ctx.fillStyle = PHOSPHOR;
       ctx.fillRect(state.ball.x, state.ball.y, BALL, BALL);
       drawHud();
     }
@@ -286,8 +297,6 @@
     if (code === "ArrowDown" || code === "ArrowRight" || key === "arrowdown" || key === "arrowright" || key === "down" || key === "right" || which === 40 || which === 39) return "arrowdown";
     if (code === "KeyW" || key === "w") return "w";
     if (code === "KeyS" || key === "s") return "s";
-    if (code === "KeyI" || key === "i") return "i";
-    if (code === "KeyK" || key === "k") return "k";
     if (code === "Space" || key === " " || key === "spacebar" || which === 32) return "space";
     if (code === "Enter" || key === "enter") return "enter";
     if (code === "Escape" || key === "escape") return "escape";
@@ -303,6 +312,12 @@
     else state.keys.delete(control);
 
     if (!down) return;
+    if (!event.repeat && (control === "arrowup" || control === "w")) {
+      state.left.y = clampPaddle(state.left.y - 26);
+    }
+    if (!event.repeat && (control === "arrowdown" || control === "s")) {
+      state.left.y = clampPaddle(state.left.y + 26);
+    }
     if (control === "space" || control === "enter") {
       if (state.mode === "serve") serve();
       if (state.mode === "win") {
@@ -320,8 +335,25 @@
     if (state.mode !== "menu") canvas.focus();
   }
 
-  btn1p.addEventListener("click", () => startGame(false));
-  btn2p.addEventListener("click", () => startGame(true));
+  function bindMoveButton(button, control) {
+    const press = (event) => {
+      event.preventDefault();
+      state.keys.add(control);
+      canvas.focus();
+    };
+    const release = (event) => {
+      event.preventDefault();
+      state.keys.delete(control);
+    };
+    button.addEventListener("pointerdown", press);
+    button.addEventListener("pointerup", release);
+    button.addEventListener("pointercancel", release);
+    button.addEventListener("pointerleave", release);
+  }
+
+  startButton.addEventListener("click", startGame);
+  bindMoveButton(upButton, "arrowup");
+  bindMoveButton(downButton, "arrowdown");
   document.addEventListener("keydown", (event) => onKey(true, event), true);
   document.addEventListener("keyup", (event) => onKey(false, event), true);
   window.addEventListener("blur", () => state.keys.clear());
