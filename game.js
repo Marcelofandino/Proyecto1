@@ -313,10 +313,10 @@
 
     if (!down) return;
     if (!event.repeat && (control === "arrowup" || control === "w")) {
-      state.left.y = clampPaddle(state.left.y - 26);
+      state.left.y = clampPaddle(state.left.y - 60);
     }
     if (!event.repeat && (control === "arrowdown" || control === "s")) {
-      state.left.y = clampPaddle(state.left.y + 26);
+      state.left.y = clampPaddle(state.left.y + 60);
     }
     if (control === "space" || control === "enter") {
       if (state.mode === "serve") serve();
