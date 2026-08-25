@@ -73,6 +73,8 @@ canvas {
   image-rendering: pixelated;
   background: #050805;
   outline: none;
+  cursor: crosshair;
+  touch-action: none;
 }
 
 .scanlines {

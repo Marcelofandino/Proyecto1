@@ -337,6 +337,13 @@
     if (state.mode !== "menu") canvas.focus();
   }
 
+  function movePlayerToPointer(event) {
+    if (state.mode === "menu" || state.mode === "win") return;
+    const rect = canvas.getBoundingClientRect();
+    const canvasY = (event.clientY - rect.top) * (H / rect.height);
+    state.left.y = clampPaddle(canvasY - PADDLE_H / 2);
+  }
+
   function bindMoveButton(button, control) {
     const press = (event) => {
       event.preventDefault();
@@ -359,6 +366,7 @@
   document.addEventListener("keydown", (event) => onKey(true, event), true);
   document.addEventListener("keyup", (event) => onKey(false, event), true);
   window.addEventListener("blur", () => state.keys.clear());
+  canvas.addEventListener("pointermove", movePlayerToPointer);
   canvas.addEventListener("click", () => {
     canvas.focus();
     if (state.mode === "serve") serve();
