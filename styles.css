@@ -159,6 +159,12 @@ canvas {
   box-shadow: 0 0 12px rgba(215, 255, 107, 0.45);
 }
 
+.menu .speed-options button:hover,
+.menu .speed-options button:focus-visible {
+  background: var(--phosphor);
+  color: #050805;
+}
+
 .speed-picker small {
   display: block;
   margin-top: 7px;
